@@ -1,0 +1,53 @@
+services:
+  app_ppid:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app_ppid
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ppid_code:/var/www/html
+    networks:
+      - ppid_network
+    depends_on:
+      - db
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_ppid
+    restart: unless-stopped
+    ports:
+      - "8228:80"
+    volumes:
+      - ppid_code:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - ppid_network
+    depends_on:
+      - app_ppid
+
+  db:
+    image: mysql:8.0
+    container_name: db_ppid
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: c1_ppid
+      MYSQL_ROOT_PASSWORD: root_password_ppid
+      MYSQL_USER: ppid_user
+      MYSQL_PASSWORD: ppid_password
+    volumes:
+      - ppid_db:/var/lib/mysql
+    networks:
+      - ppid_network
+
+volumes:
+  ppid_code:
+  ppid_db:
+
+networks:
+  ppid_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.169.110.0/24
