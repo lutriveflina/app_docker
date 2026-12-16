@@ -19,11 +19,15 @@ services:
     restart: unless-stopped
     ports:
       - "8228:80"
+      - "2363:22"
     volumes:
       - ppid_code:/var/www/html
+    environment:
+      SSH_PASSWORD: ${SSH_PASSWORD:-ChangeMe123!}
+      SSH_PUBLIC_KEY: ${SSH_PUBLIC_KEY:-}
+      SSH_DISABLE_PASSWORD: ${SSH_DISABLE_PASSWORD:-false}
     command: >
-      sh -c "cat <<'EOF' > /etc/nginx/conf.d/default.conf
-      server {
+      sh -c "cat <<'EOF' > /etc/nginx/conf.d/default.conf server {
           listen 80;
           server_name _;
           root /var/www/html/public;
@@ -44,9 +48,7 @@ services:
           location ~ /\.(?!well-known).* {
               deny all;
           }
-      }
-      EOF
-      nginx -g 'daemon off;'"
+      } EOF nginx -g 'daemon off;'"
     networks:
       - ppid_network
     depends_on:
