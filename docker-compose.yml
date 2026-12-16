@@ -21,7 +21,32 @@ services:
       - "8228:80"
     volumes:
       - ppid_code:/var/www/html
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    command: >
+      sh -c "cat <<'EOF' > /etc/nginx/conf.d/default.conf
+      server {
+          listen 80;
+          server_name _;
+          root /var/www/html/public;
+          index index.php index.html index.htm;
+          client_max_body_size 100M;
+          location / {
+              try_files \$$uri \$$uri/ /index.php?\$$query_string;
+          }
+          location ~ \.php\$$ {
+              try_files \$$uri =404;
+              fastcgi_split_path_info ^(.+\.php)(/.+)\$$;
+              fastcgi_pass app_ppid:9000;
+              fastcgi_index index.php;
+              include fastcgi_params;
+              fastcgi_param SCRIPT_FILENAME \$$document_root\$$fastcgi_script_name;
+              fastcgi_param PATH_INFO \$$fastcgi_path_info;
+          }
+          location ~ /\.(?!well-known).* {
+              deny all;
+          }
+      }
+      EOF
+      nginx -g 'daemon off;'"
     networks:
       - ppid_network
     depends_on:
