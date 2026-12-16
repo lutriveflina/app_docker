@@ -44,7 +44,10 @@ RUN groupadd -g 1000 deploy \
     && chown -R deploy:deploy /home/deploy/.ssh
 
 # SSH configuration
-RUN sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config \
+RUN ssh-keygen -A \
+    && sed -i 's/^#*Port.*/Port 22/' /etc/ssh/sshd_config \
+    && sed -i 's/^#*ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/' /etc/ssh/sshd_config \
+    && sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config \
     && sed -i 's/^#*PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config \
     && sed -i 's/^#*ChallengeResponseAuthentication.*/ChallengeResponseAuthentication no/' /etc/ssh/sshd_config \
     && sed -i 's/^#*UsePAM.*/UsePAM yes/' /etc/ssh/sshd_config
