@@ -58,7 +58,8 @@ COPY nginx/default.conf /etc/nginx/sites-available/default
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
-RUN chmod +x /usr/local/bin/entrypoint.sh \
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh /etc/supervisor/conf.d/supervisord.conf \
+    && chmod +x /usr/local/bin/entrypoint.sh \
     && chown -R deploy:www-data /var/www/html
 
 WORKDIR /var/www/html
