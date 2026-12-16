@@ -31,4 +31,6 @@ if [ -d /var/www/html/writable ]; then
     chmod -R 775 /var/www/html/writable
 fi
 
+mkdir -p /run/sshd /var/run/sshd
+
 exec "$@"
